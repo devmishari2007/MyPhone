@@ -1,0 +1,13 @@
+# R8 rules: shrink + obfuscate, keep every entry point Android instantiates.
+-keep class com.defha.waffirha.MyPhoneApp { *; }
+-keep class com.defha.waffirha.ui.MainActivity { *; }
+-keep class com.defha.waffirha.protection.BlockVpnService { *; }
+-keep class com.defha.waffirha.protection.ProtectionTileService { *; }
+-keep class com.defha.waffirha.protection.Guard { *; }
+-keep class com.defha.waffirha.system.WidgetProvider { *; }
+-keep class com.defha.waffirha.system.WidgetToggleReceiver { *; }
+-keep class com.defha.waffirha.system.BootReceiver { *; }
+-keep class com.defha.waffirha.system.ScheduleReceiver { *; }
+-keepclasseswithmembernames class * { native <methods>; }
+-keep class com.defha.waffirha.R$* { *; }
+-dontwarn android.**

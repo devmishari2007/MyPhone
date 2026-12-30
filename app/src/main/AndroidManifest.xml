@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools" package="com.defha.waffirha">
+  <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+  <uses-permission android:name="android.permission.WRITE_SYNC_SETTINGS"/>
+  <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions"/>
+  <!-- v1.6: re-arm schedules after reboot; exact alarms for schedule
+       boundaries (falls back to inexact when the user has not granted). -->
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+  <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+  <application android:name=".MyPhoneApp" android:label="My Phone" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher"
+    android:theme="@style/AppTheme" android:supportsRtl="true" android:allowBackup="false" android:extractNativeLibs="true">
+    <activity android:name=".ui.MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+    <service android:name=".protection.BlockVpnService" android:exported="false"
+      android:permission="android.permission.BIND_VPN_SERVICE" android:foregroundServiceType="specialUse">
+      <intent-filter><action android:name="android.net.VpnService"/></intent-filter>
+      <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Local per-app internet blocking chosen by the user"/>
+    </service>
+    <service android:name=".protection.ProtectionTileService" android:exported="true"
+      android:label="@string/tile_label"
+      android:icon="@drawable/ic_tile"
+      android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+      <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE"/></intent-filter>
+      <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true"/>
+    </service>
+    <receiver android:name=".system.WidgetProvider" android:exported="true" android:label="My Phone">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+    </receiver>
+    <!-- Toggle is ours only: other apps must not switch protection. -->
+    <receiver android:name=".system.WidgetToggleReceiver" android:exported="false">
+      <intent-filter>
+        <action android:name="com.defha.waffirha.WIDGET_TOGGLE"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".system.BootReceiver" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.BOOT_COMPLETED"/>
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
+      </intent-filter>
+    </receiver>
+    <receiver android:name=".system.ScheduleReceiver" android:exported="false">
+      <intent-filter><action android:name="com.defha.waffirha.SCHEDULE"/></intent-filter>
+    </receiver>
+  </application>
+</manifest>
